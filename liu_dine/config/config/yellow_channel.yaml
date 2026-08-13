@@ -1,0 +1,143 @@
+single_cetnerline_param_node:
+  ros__parameters:
+    # 图像输入参数
+    # image_topic: 相机图像输入话题，默认使用 /nv12。
+    # frame_id: 发布调试图像时使用的坐标系名称。
+    image_topic: "/nv12"
+    frame_id: "camera"
+
+    # ROI 裁剪参数
+    # 只处理画面下方通道区域，降低计算量并减少远处干扰。
+    crop_x: 0
+    crop_y: 300
+    crop_width: 640
+    crop_height: 179
+
+    # HSV 阈值参数
+    # 用于提取黄色通道相关区域，范围按 OpenCV HSV 格式设置。
+    h_min: 43
+    h_max: 179
+    s_min: 34
+    s_max: 255
+    v_min: 0
+    v_max: 255
+
+    # Lab 阈值参数
+    # 与 HSV mask 融合，提高黄色/亮色通道区域的鲁棒性。
+    l_min: 0
+    l_max: 255
+    a_min: 0
+    a_max: 255
+    b_min: 124
+    b_max: 255
+
+    # mask 融合参数
+    # kernel_size: 去噪形态学核大小。
+    # min_area: 小连通域过滤面积。
+    # dilate_iterations: 膨胀次数，用于补齐断开的 mask。
+    # keep_largest: 1 表示只保留最大连通域，0 表示保留多个有效区域。
+    # fusion_mode: 0 为 HSV/Lab 与融合，1 为或融合。
+    kernel_size: 7
+    min_area: 2621
+    dilate_iterations: 3
+    keep_largest: 0
+    fusion_mode: 1
+
+    # track 参数
+    # dark_region: 是否从暗色轨迹区域提取边线。
+    # dark_threshold: 暗色区域阈值。
+    # min_width_px/min_height_px: 过滤过窄或过矮的无效区域。
+    # line_thickness_px: dashboard 中边线绘制粗细。
+    track.dark_region: true
+    track.dark_threshold: 128
+    track.min_area: 2621.0
+    track.min_width_px: 30
+    track.min_height_px: 20
+    track.line_thickness_px: 2
+
+    # centerline 参数
+    # row_step_px: 每隔多少行扫描一次左右边界。
+    # min_row_width_px: 有效通道宽度下限。
+    # smooth_window: 中线平滑窗口，建议使用奇数。
+    # cross_guard_enabled: 交叉/异常区域保护开关。
+    # hold_last_cmd_on_cross: 交叉保护触发时是否沿用上一帧有效控制量。
+    centerline.row_step_px: 4
+    centerline.min_row_width_px: 30
+    centerline.smooth_window: 7
+    centerline.thickness_px: 3
+    centerline.cross_guard_enabled: true
+    centerline.cross_min_rows: 1
+    centerline.hold_last_cmd_on_cross: true
+
+    # PID 参数
+    # linear_speed/min_linear_speed: 直行速度与转弯最低速度。
+    # angular_gain/max_angular_z: 角速度增益与限幅。
+    # lookahead_y_px: 指定目标点 y 坐标，-1 时使用 lookahead_from_bottom_px。
+    # deadband_px: 误差死区，减少小幅左右摆动。
+    # kp/ki/kd: PID 参数。
+    # stop_on_lost: 丢线时是否发布停车指令。
+    # cmd_vel_publish_hz: cmd_vel 发布频率限制。
+    pid.enabled: true
+    pid.linear_speed: 0.6
+    pid.min_linear_speed: 0.1
+    pid.angular_gain: 0.9
+    pid.max_angular_z: 1.2
+    pid.lookahead_y_px: -1
+    pid.lookahead_from_bottom_px: 150
+    pid.deadband_px: 8
+    pid.kp: 1.2
+    pid.ki: 0.0
+    pid.kd: 0.6
+    pid.integral_limit: 1.0
+    pid.min_centerline_points: 8
+    pid.stop_on_lost: false
+    pid.cmd_vel_publish_hz: 70.0
+    pid.cmd_vel_topic: "/cmd_vel"
+
+    # debug 图像参数
+    # 本节点只发布 track_mask 和 dashboard，不发布中间处理图像。
+    # dashboard 为原图 + 结果图拼接。
+    debug.publish_images: true
+    debug.publish_dashboard: true
+    debug.print_interval_sec: 0.5
+
+    # course 方向偏置参数
+    # direction: cw 表示顺时针，入口阶段目标中线向左偏；ccw 表示逆时针，入口阶段目标中线向右偏。
+    # entry_bias_offset_px: 入口阶段中线偏移像素。
+    # entry_bias_duration_sec: 从节点启动或重新启用偏置开始，偏置持续时间。
+    # entry_bias_enabled: 是否启用入口偏置；运行时从 false 改 true 会重新计时一次。
+    course.direction: "cw"
+    course.entry_bias_offset_px: 10
+    course.entry_bias_duration_sec: 1.5
+    course.entry_bias_enabled: true
+
+    # 红色“通道”字样触发参数
+    # 本逻辑不是 OCR，而是在顺/逆时针对应侧的上方 ROI 内检测红色文字块。
+    # cw 检测左侧 ROI 并左转；ccw 检测右侧 ROI 并右转。
+    red_text_trigger.enabled: true
+    red_text_trigger.start_delay_sec: 10.0
+    red_text_trigger.roi_width_ratio: 0.35
+    red_text_trigger.roi_height_ratio: 0.35
+    red_text_trigger.h1_min: 0
+    red_text_trigger.h1_max: 10
+    red_text_trigger.h2_min: 160
+    red_text_trigger.h2_max: 179
+    red_text_trigger.s_min: 80
+    red_text_trigger.s_max: 255
+    red_text_trigger.v_min: 80
+    red_text_trigger.v_max: 255
+    red_text_trigger.open_kernel: 3
+    red_text_trigger.close_kernel: 5
+    red_text_trigger.dilate_kernel: 3
+    red_text_trigger.min_red_pixels: 80
+    red_text_trigger.min_red_area_px: 50.0
+    red_text_trigger.single_shot: true
+    # 红色触发状态参数；默认空字符串，yellow_channel 检测到红字并触发转向后写为非空。
+    # 新状态机通过 /single_cetnerline_param_node/get_parameters 读取该值。
+    red_text_trigger.last_trigger: ""
+
+    # 红字触发后的单次强制出通道转向参数
+    red_turn.enabled: true
+    red_turn.linear_speed: 0.2
+    red_turn.angular_z_abs: 0.6
+    red_turn.hold_sec: 1.0

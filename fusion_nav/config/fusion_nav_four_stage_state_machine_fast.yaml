@@ -1,0 +1,102 @@
+fusion_nav_four_stage_state_machine_fast:
+  ros__parameters:
+    # 状态机状态发布话题；主要状态为 line_qr_tracking、multi_point_nav、nav_shutdown、yellow_channel、after_yellow_line_qr_tracking。
+    status_topic: "/fusion_nav_four_stage_state_machine_fast/status"
+
+    # 状态切换时发布 0 速度的话题，防止上一阶段速度残留。
+    cmd_vel_topic: "/cmd_vel"
+
+    # 状态一/状态四共用程序所在节点名；用于读取 last_qr_code_result 参数。
+    line_qr_node_name: "/qr_tracking_decoder"
+
+    # 二维码解码结果参数；非空表示状态一完成。
+    qr_result_param: "last_qr_code_result"
+
+    # 状态机轮询二维码结果参数的频率，单位 Hz。
+    poll_qr_param_hz: 2.0
+
+    # 状态二 multi_point_nav 发布状态的话题；收到 all_succeeded 后进入 Nav2 关闭阶段。
+    multi_nav_status_topic: "/multi_point_nav/status"
+
+    # 状态三 yellow_channel 节点名，用于读取红色触发参数。
+    yellow_node_name: "/single_cetnerline_param_node"
+
+    # yellow_channel 中红色触发状态参数；非空表示红字触发已发生。
+    yellow_red_trigger_param: "red_text_trigger.last_trigger"
+
+    # 轮询黄色通道红色触发参数的频率，单位 Hz。
+    poll_yellow_red_param_hz: 5.0
+
+    # YOLO/AI 感知目标话题；状态三用它检测 point，判断是否能进入状态四。
+    yolo_targets_topic: "dnn_node_sample"
+
+    # 状态三退出黄色通道时要求检测到的标签和置信度阈值。
+    point_label: "point"
+    point_confidence_threshold: 0.7
+
+    # point 检测有效时间，单位秒；设置为 0 表示曾经检测到就一直有效。
+    point_detection_timeout_sec: 0.5
+
+    # ros2 命令路径；direct_exec 找不到安装目录可执行文件时会回退到 ros2 run。
+    ros2_executable: "ros2"
+
+    # 子程序所在功能包名；与原四阶段状态机保持一致，车端默认使用 liu_dine。
+    package_name: "liu_dine"
+
+    # 三类子程序可执行名；状态一和状态四共用 line_qr_executable。
+    line_qr_executable: "qr_tracking_decoder"
+    multi_nav_executable: "multi_point_nav"
+    yellow_executable: "yellow_channel"
+
+    # 子程序参数文件路径；留空时自动使用 liu_dine/config/config 下的默认 YAML。
+    line_qr_params_file: ""
+
+    # 默认多点导航参数文件；二维码结果未指定方向时才作为兜底使用。
+    multi_nav_params_file: ""
+
+    # 二维码结果为 AntiClockWise 时加载的多点导航参数文件。
+    multi_nav_anticlockwise_params_file: ""
+
+    # 二维码结果为 ClockWise 时加载的多点导航参数文件。
+    multi_nav_clockwise_params_file: ""
+
+    # 黄色通道参数文件；留空时自动使用默认 yellow_channel.yaml。
+    yellow_params_file: ""
+
+    # 状态四巡线二维码参数文件；留空时自动使用默认 qr_tracking_decoder_after_yellow.yaml。
+    after_yellow_line_qr_params_file: ""
+
+    # Nav2 lifecycle manager 服务；多点导航结束后关闭 Nav2，再进入黄色通道。
+    nav_lifecycle_manager_services:
+      - "/lifecycle_manager_navigation/manage_nodes"
+      - "/lifecycle_manager_localization/manage_nodes"
+
+    # 等待 Nav2 lifecycle shutdown 完成的超时时间，单位秒。
+    nav_shutdown_timeout_sec: 5.0
+
+    # 停止子进程时等待退出的时间，单位秒；非重叠关闭和析构清理会使用。
+    stop_grace_sec: 1.0
+
+    # 状态切换时是否发布 0 速度。
+    publish_stop_on_transition: true
+
+    # 每次状态切换发布几次 0 速度。
+    stop_publish_repeats: 3
+
+    # 多次发布 0 速度之间的间隔，单位秒。
+    stop_publish_interval_sec: 0.05
+
+    # 是否启用快速重叠切换；开启后先启动新进程，旧进程进入后台回收。
+    overlap_transition: true
+
+    # 旧进程收到 SIGINT 后等待多久升级为 SIGTERM，单位秒。
+    old_process_sigint_to_sigterm_sec: 0.2
+
+    # 旧进程收到 SIGTERM 后等待多久升级为 SIGKILL，单位秒。
+    old_process_sigterm_to_sigkill_sec: 0.3
+
+    # 后台检查旧进程退出状态的周期，单位秒。
+    background_reap_interval_sec: 0.05
+
+    # 是否优先直接执行安装目录下的可执行文件；找不到时自动回退 ros2 run。
+    direct_exec: true

@@ -1,0 +1,141 @@
+yellow_channel_nv12_centerline:
+  ros__parameters:
+    # =========================
+    # 话题与坐标系
+    # =========================
+    # image_topic: 下相机图像话题，用于黄色通道黑区中线识别和 PID 控车。
+    image_topic: "/nv12"
+    # upper_image_topic: 上相机图像话题，只用于红字触发检测，不参与中线计算。
+    upper_image_topic: "/upper/nv12"
+    # centerline_image_topic: 发布叠加黑区、左右边界、中线、PID 与红字状态的调试图。
+    centerline_image_topic: "/yellow_channel_nv12_centerline/centerline_image"
+    # frame_id: 调试图像消息的默认坐标系；输入图像 header 为空时使用。
+    frame_id: "camera"
+
+    # =========================
+    # 黄色区域 HSV/LAB 融合参数
+    # =========================
+    # HSV 参数按 OpenCV 范围设置：H 为 0-179，S/V 为 0-255。
+    h_min: 43
+    h_max: 179
+    s_min: 34
+    s_max: 255
+    v_min: 0
+    v_max: 255
+
+    # Lab 参数按 OpenCV 范围设置：L/A/B 均为 0-255。
+    # 程序先得到 Lab mask，再反相后与 HSV mask 融合。
+    l_min: 0
+    l_max: 255
+    a_min: 0
+    a_max: 255
+    b_min: 121
+    b_max: 255
+
+    # kernel_size: 中值滤波和形态学开闭运算核大小，程序会自动修正为奇数。
+    # min_area: 过滤小连通域的面积阈值。
+    # dilate_iterations: final_mask 膨胀次数，用于补齐断裂区域。
+    # keep_largest: 1 表示 final_mask 只保留最大连通域；0 表示保留所有有效连通域。
+    # fusion_mode: 0 表示 HSV 与 Lab 结果取 AND，1 表示 OR。
+    kernel_size: 9
+    min_area: 2406
+    dilate_iterations: 3
+    keep_largest: 0
+    fusion_mode: 1
+
+    # =========================
+    # 黑区边界与中线参数
+    # =========================
+    # 程序对 final_mask 取反得到黑区 mask，再按行取左右边界并计算中线。
+    # centerline.min_row_width_px: 单行有效黑区宽度下限，小于该宽度的连续段会被忽略。
+    # centerline.row_step_px: 每隔多少行扫描一次边界。
+    # centerline.smooth_window: 中线显示和 PID 使用的 x 方向滑动平均窗口。
+    # centerline.thickness_px: 调试图中中线绘制粗细。
+    centerline.min_row_width_px: 265
+    centerline.row_step_px: 6
+    centerline.smooth_window: 7
+    centerline.thickness_px: 2
+
+    # =========================
+    # PID 控车参数
+    # =========================
+    # pid.enabled: 是否启用 PID 控车；关闭时发布停车。
+    # linear_speed/min_linear_speed: 直行速度和转弯时最低速度。
+    # angular_gain/max_angular_z: 图像误差归一化增益和角速度限幅。
+    # lookahead_y_px: 指定前瞻点 y 坐标；-1 时使用 lookahead_from_bottom_px。
+    # lookahead_from_bottom_px: 从图像底部向上取前瞻点的距离。
+    # deadband_px: 像素误差死区，减少小幅摆动。
+    # kp/ki/kd: PID 参数。
+    # integral_limit: 积分限幅。
+    # min_centerline_points: 有效中线点数量低于该值视为丢线。
+    # stop_on_lost: 丢线时是否发布 0 速度。
+    # cmd_vel_publish_hz: /cmd_vel 发布频率上限。
+    # cmd_vel_topic: 底盘速度话题。
+    pid.enabled: true
+    pid.linear_speed: 0.22
+    pid.min_linear_speed: 0.12
+    pid.angular_gain: 0.9
+    pid.max_angular_z: 0.8
+    pid.lookahead_y_px: -1
+    pid.lookahead_from_bottom_px: 160
+    pid.deadband_px: 8
+    pid.kp: 0.8
+    pid.ki: 0.0
+    pid.kd: 0.7
+    pid.integral_limit: 1.0
+    pid.min_centerline_points: 5
+    pid.stop_on_lost: true
+    pid.cmd_vel_publish_hz: 30.0
+    pid.cmd_vel_topic: "/cmd_vel"
+
+    # =========================
+    # 赛道方向
+    # =========================
+    # direction: cw 表示顺时针，红字触发时检测上相机左侧 ROI 并按 cw 方向转弯；
+    # ccw 表示逆时针，检测右侧 ROI 并反向转弯。
+    course.direction: "cw"
+
+    # =========================
+    # 上相机红字触发参数
+    # =========================
+    # 本逻辑不是 OCR，而是在上相机指定侧 ROI 内检测红色文字/红色区域。
+    # start_delay_sec: 节点启动后延迟多少秒才允许红字触发。
+    # roi_width_ratio/roi_height_ratio: 红字检测 ROI 相对上相机图像的宽高比例。
+    # 红色 HSV 使用两个色相区间：[h1_min,h1_max] 与 [h2_min,h2_max]。
+    red_text_trigger.enabled: true
+    red_text_trigger.start_delay_sec: 3.0
+    red_text_trigger.roi_width_ratio: 0.35
+    red_text_trigger.roi_height_ratio: 0.35
+    red_text_trigger.h1_min: 0
+    red_text_trigger.h1_max: 10
+    red_text_trigger.h2_min: 160
+    red_text_trigger.h2_max: 179
+    red_text_trigger.s_min: 80
+    red_text_trigger.s_max: 255
+    red_text_trigger.v_min: 80
+    red_text_trigger.v_max: 255
+    red_text_trigger.open_kernel: 3
+    red_text_trigger.close_kernel: 5
+    red_text_trigger.dilate_kernel: 3
+    red_text_trigger.min_red_pixels: 80
+    red_text_trigger.min_red_area_px: 50.0
+    # single_shot: true 表示只触发一次红字转弯，避免同一红字重复触发。
+    red_text_trigger.single_shot: true
+
+    # =========================
+    # 红字触发后的强制转弯
+    # =========================
+    # enabled: 是否允许红字触发后覆盖 PID。
+    # linear_speed: 转弯期间前进速度。
+    # angular_z_abs: 转弯角速度绝对值；方向由 course.direction 决定。
+    # hold_sec: 转弯覆盖持续时间，结束后恢复中线 PID。
+    red_turn.enabled: true
+    red_turn.linear_speed: 0.2
+    red_turn.angular_z_abs: 0.6
+    red_turn.hold_sec: 1.0
+
+    # =========================
+    # 调试输出
+    # =========================
+    # print_interval_sec: 终端日志打印间隔；0 表示不打印。
+    debug.print_interval_sec: 0.5

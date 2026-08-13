@@ -1,0 +1,101 @@
+ackermann_centerline_roi_follower:
+  ros__parameters:
+    # 图像输入话题，默认使用相机 NV12 图像。
+    image_topic: "/nv12"
+
+    # 发布调试图像时使用的坐标系名称。
+    frame_id: "camera"
+
+    # ROI 裁剪参数；只处理画面下方通道区域，降低计算量并减少远处干扰。
+    crop_x: 0
+    crop_y: 300
+    crop_width: 640
+    crop_height: 179
+
+    # HSV 阈值参数；用于提取黄色通道相关区域，范围按 OpenCV HSV 格式设置。
+    h_min: 43
+    h_max: 179
+    s_min: 34
+    s_max: 255
+    v_min: 0
+    v_max: 255
+
+    # Lab 阈值参数；与 HSV mask 融合，提高黄色/亮色通道区域的鲁棒性。
+    l_min: 0
+    l_max: 255
+    a_min: 0
+    a_max: 255
+    b_min: 124
+    b_max: 255
+
+    # mask 融合参数。
+    # kernel_size: 去噪形态学核大小。
+    # min_area: 小连通域过滤面积。
+    # dilate_iterations: 膨胀次数，用于补齐断开的 mask。
+    # keep_largest: 1 表示只保留最大连通域，0 表示保留多个有效区域。
+    # fusion_mode: 0 为 HSV/Lab 与融合，1 为或融合。
+    kernel_size: 7
+    min_area: 2621
+    dilate_iterations: 3
+    keep_largest: 0
+    fusion_mode: 1
+
+    # track 参数；从融合后的 mask 中提取实际用于生成中线的 track mask。
+    track.dark_region: true
+    track.dark_threshold: 128
+    track.min_area: 2621.0
+    track.min_width_px: 30
+    track.min_height_px: 20
+    track.line_thickness_px: 2
+
+    # 中线生成参数；沿用 yellow_channel.cpp 的逐行扫描左右边界生成中线方式。
+    centerline.row_step_px: 4
+    centerline.min_row_width_px: 30
+    centerline.smooth_window: 7
+    centerline.thickness_px: 3
+
+    # 三段 ROI 参数；控制 Python 巡迹思路里的上/中/下三个检测区域。
+    # 程序优先使用 down，再使用 center，最后使用 up。
+    roi.up_y: 0
+    roi.center_y: 60
+    roi.down_y: 120
+    roi.height_px: 50
+
+    # 阿克曼巡迹控制参数。
+    # linear_speed: 中线基本居中时的前进速度。
+    # turn_linear_speed: 偏差较大时的低速转弯速度，不能设为 0，否则阿克曼车无法真正转向。
+    # angle_factor: 像素偏差转换为 deflection 的比例，参考 Python 程序默认 0.125。
+    # forward_deadband: deflection 小于该值时认为可以直行。
+    # angular_scale: deflection 转换为 angular.z 的比例。
+    # max_angular_z: angular.z 限幅，防止转向过猛。
+    drive.linear_speed: 0.25
+    drive.turn_linear_speed: 0.12
+    drive.angle_factor: 0.125
+    drive.forward_deadband: 20.0
+    drive.angular_scale: 0.04
+    drive.max_angular_z: 1.2
+
+    # 最后转向方向记录阈值；中线明显靠左/靠右时记录 last_turn，用于丢线找线。
+    drive.last_turn_left_threshold_px: 160
+    drive.last_turn_right_threshold_px: 480
+
+    # 丢线搜索参数；阿克曼底盘不做原地旋转，默认低速向前配合转角找线。
+    drive.lost_search_linear_x: 0.08
+    drive.lost_search_angular_z: 0.8
+
+    # 倒车找线参数；默认关闭，开启后长时间丢线会低速倒车并反向打角。
+    drive.lost_reverse_enabled: false
+    drive.lost_reverse_delay_sec: 2.0
+    drive.lost_reverse_linear_x: 0.08
+
+    # 速度控制输出话题和发布频率。
+    drive.cmd_vel_topic: "/cmd_vel"
+    drive.cmd_vel_publish_hz: 30.0
+
+    # 调试图像与日志参数。
+    # publish_images: 是否发布 track_mask 和 dashboard。
+    # publish_dashboard: 是否发布带中线、ROI、目标点和状态的 dashboard。
+    # print_interval_sec: 控制日志打印间隔；0 表示不打印周期日志。
+    debug.publish_images: true
+    debug.publish_dashboard: true
+    debug.print_interval_sec: 0.5

@@ -1,0 +1,53 @@
+fusion_nav_state_machine:
+  ros__parameters:
+    # 状态机状态发布话题，消息类型为 std_msgs/msg/String。
+    status_topic: "/fusion_nav_state_machine/status"
+
+    # 切换状态时发布 0 速度的话题，防止上一阶段速度残留。
+    cmd_vel_topic: "/cmd_vel"
+
+    # 里程计话题，状态机读取 pose.pose.position.x。
+    odom_topic: "/odom"
+
+    # 巡线阶段退出阈值；当 /odom 的 x 大于该值时进入二维码靠近识别。
+    line_exit_x: 2.4
+
+    # 二维码靠近识别节点名，用于调用 /qr_approach_reader/get_parameters。
+    qr_node_name: "/qr_approach_reader"
+
+    # qr_approach_reader 解码成功后写入的参数名。
+    qr_result_param: "last_qr_code_result"
+
+    # 轮询二维码结果参数的频率，单位 Hz。
+    poll_qr_param_hz: 2.0
+
+    # multi_point_nav 发布状态的话题。
+    multi_nav_status_topic: "/multi_point_nav/status"
+
+    # ros2 命令路径，通常保持 ros2 即可。
+    ros2_executable: "ros2"
+
+    # 子程序所在功能包名。
+    package_name: "liu_dine"
+
+    # 三个阶段对应的可执行程序名。
+    line_executable: "pure_line_follower"
+    qr_executable: "qr_approach_reader"
+    multi_nav_executable: "multi_point_nav"
+
+    # 三个子程序的参数文件路径；留空时自动使用 fusion_nav/config 下的默认 YAML。
+    line_params_file: ""
+    qr_params_file: ""
+    multi_nav_params_file: ""
+
+    # 停止子进程时等待退出的时间，单位秒；超时后会继续发送更强的停止信号。
+    stop_grace_sec: 1.0
+
+    # 状态切换时是否发布 0 速度。
+    publish_stop_on_transition: true
+
+    # 每次状态切换发布几次 0 速度。
+    stop_publish_repeats: 3
+
+    # 多次发布 0 速度之间的间隔，单位秒。
+    stop_publish_interval_sec: 0.05

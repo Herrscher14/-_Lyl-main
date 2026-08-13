@@ -1,0 +1,17 @@
+# ROS 2 / colcon build output
+build/
+install/
+log/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Editor history and settings
+.history/
+.vscode/
+.idea/
+
+# Local OS files
+.DS_Store
+Thumbs.db

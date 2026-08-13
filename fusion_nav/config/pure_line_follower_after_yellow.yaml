@@ -1,0 +1,41 @@
+pure_line_follower:
+  ros__parameters:
+    # 黄色通道红色触发并重新看到 point 后使用的巡线参数。
+    # 输入目标检测话题来自 YOLO/AI 节点，消息类型为 ai_msgs/msg/PerceptionTargets。
+    input_topic: "dnn_node_sample"
+
+    # 速度控制输出话题，底盘通常订阅 /cmd_vel。
+    cmd_vel_topic: "/cmd_vel"
+
+    # 检测图像宽度，用于计算图像中心 x；x5go.cpp 原逻辑使用 640。
+    image_width: 640
+
+    # point 目标置信度阈值，低于该值的 point 会被忽略。
+    confidence_threshold: 0.7
+
+    # 巡线前进线速度；这是黄色通道后的独立参数，可按实车表现单独调节。
+    linear_speed: 0.6
+
+    # 横向误差转角速度前的比例系数，沿用 x5go.cpp 的 follow_angular_ratio 思路。
+    angular_ratio: 0.8
+
+    # 最大角速度限幅，防止转向过猛。
+    max_angular_velocity: 0.8
+
+    # cmd_vel 发布频率，20Hz 对应 x5go.cpp 中 50ms 一次的控制循环。
+    cmd_vel_publish_hz: 20.0
+
+    # 误差死区，point 中心离图像中心小于该像素时不转向。
+    dead_zone_px: 30
+
+    # PID 比例系数。
+    Kp: 0.8
+
+    # PID 积分系数，默认不使用积分。
+    Ki: 0.0
+
+    # PID 微分系数，用于抑制快速变化。
+    Kd: 0.7
+
+    # 丢失 point 时是否发布 0 速度停车。
+    stop_on_lost: true

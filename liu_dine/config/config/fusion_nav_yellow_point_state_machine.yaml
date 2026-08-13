@@ -1,0 +1,99 @@
+fusion_nav_yellow_point_state_machine:
+  ros__parameters:
+    # 状态机状态发布话题，消息类型为 std_msgs/msg/String。
+    # 主要状态: line_following、qr_approach、multi_point_nav、nav_shutdown、
+    # yellow_channel、after_yellow_line_following、error。
+    status_topic: "/fusion_nav_yellow_point_state_machine/status"
+
+    # 切换阶段时发布 0 速度的话题，防止上一阶段速度残留。
+    cmd_vel_topic: "/cmd_vel"
+
+    # 里程计话题，初始巡线阶段读取 pose.pose.position.x。
+    odom_topic: "/odom"
+
+    # 初始巡线阶段退出阈值；当 /odom 的 x 大于该值时进入二维码靠近识别。
+    line_exit_x: 2.4
+
+    # 二维码靠近识别节点名，用于调用 /qr_approach_reader/get_parameters。
+    qr_node_name: "/qr_approach_reader"
+
+    # qr_approach_reader 解码成功后写入的参数名。
+    qr_result_param: "last_qr_code_result"
+
+    # 轮询二维码结果参数的频率，单位 Hz。
+    poll_qr_param_hz: 2.0
+
+    # multi_point_nav 发布状态的话题。
+    multi_nav_status_topic: "/multi_point_nav/status"
+
+    # yellow_channel 节点名，用于读取红色触发参数服务。
+    yellow_node_name: "/single_cetnerline_param_node"
+
+    # yellow_channel 中表示红色已经触发的字符串参数；非空表示已触发。
+    yellow_red_trigger_param: "red_text_trigger.last_trigger"
+
+    # 轮询 yellow_channel 红色触发参数的频率，单位 Hz。
+    poll_yellow_red_param_hz: 5.0
+
+    # YOLO/AI 感知结果话题，消息类型为 ai_msgs/msg/PerceptionTargets。
+    # 该话题与 pure_line_follower.cpp 的 point 巡线输入保持一致。
+    yolo_targets_topic: "dnn_node_sample"
+
+    # 用于判断巡线点的目标标签名。
+    point_label: "point"
+
+    # point 目标置信度阈值，低于该值不会触发切回巡线。
+    point_confidence_threshold: 0.7
+
+    # point 检测结果有效时间，单位秒；红色参数与 point 不同帧到达时允许短时间匹配。
+    # 设置为 0 表示只要曾经看到 point 就一直有效。
+    point_detection_timeout_sec: 0.5
+
+    # ros2 命令路径，通常保持 ros2 即可。
+    ros2_executable: "ros2"
+
+    # 子程序所在功能包名。
+    package_name: "liu_dine"
+
+    # 前半段流程对应的可执行程序名。
+    line_executable: "pure_line_follower"
+    qr_executable: "qr_approach_reader"
+    multi_nav_executable: "multi_point_nav"
+    yellow_executable: "yellow_channel"
+
+    # 黄色通道红色触发且看到 point 后启动的巡线程序。
+    after_yellow_line_executable: "pure_line_follower"
+
+    # 子程序参数文件路径；留空时自动使用 fusion_nav/config 下的默认 YAML。
+    line_params_file: ""
+    qr_params_file: ""
+    multi_nav_params_file: ""
+    yellow_params_file: ""
+
+    # 黄色通道后巡线专用参数文件；留空时使用 pure_line_follower_after_yellow.yaml。
+    after_yellow_line_params_file: ""
+
+    # Nav2 lifecycle manager 服务；只关闭 Nav2，不杀 navigation2.launch.py 里的底盘/雷达。
+    nav_lifecycle_manager_services:
+      - "/lifecycle_manager_navigation/manage_nodes"
+      - "/lifecycle_manager_localization/manage_nodes"
+
+    # 等待 Nav2 lifecycle shutdown 完成的超时时间，单位秒。
+    nav_shutdown_timeout_sec: 5.0
+
+    # true：多点导航完成后立即启动黄色区域巡线，同时后台关闭 Nav2。
+    # false：等待 Nav2 lifecycle shutdown 完成后再启动黄色区域巡线。
+    start_yellow_before_nav_shutdown_done: true
+
+    # 停止子进程时等待退出的时间，单位秒；超时后会继续发送更强的停止信号。
+    stop_grace_sec: 1.0
+
+    # 状态切换时是否发布 0 速度。
+    publish_stop_on_transition: true
+
+    # 每次状态切换发布几次 0 速度。
+    stop_publish_repeats: 3
+
+    # 多次发布 0 速度之间的间隔，单位秒。
+    stop_publish_interval_sec: 0.05
+

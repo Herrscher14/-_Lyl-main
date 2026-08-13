@@ -1,0 +1,18 @@
+multi_point_nav:
+  ros__parameters:
+    action_name: "/navigate_to_pose"
+    status_topic: "/multi_point_nav/status"
+    frame_id: "map"
+
+    waypoint_names: ["p1", "p2_anticlockwise"]
+    waypoint_x: [2.0, 2.0]
+    waypoint_y: [2.2, 2.6]
+    waypoint_qx: [0.0, 0.0]
+    waypoint_qy: [0.0, 0.0]
+    waypoint_qz: [0.93, 0.005433815477413232]
+    waypoint_qw: [0.36, 0.9999852367157014]
+
+    stop_on_failure: true
+    loop: false
+    action_server_timeout_sec: 5.0
+    wait_between_goals_sec: 0.2

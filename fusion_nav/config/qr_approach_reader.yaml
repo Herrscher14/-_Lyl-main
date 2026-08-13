@@ -1,0 +1,50 @@
+qr_approach_reader:
+  ros__parameters:
+    # WeChatQRCode 模型目录，目录内需要 detect.prototxt、detect.caffemodel、sr.prototxt、sr.caffemodel。
+    # 留空时程序会自动使用 fusion/model 默认路径。
+    model_path: ""
+
+    # 图像输入话题，默认订阅相机 NV12 图像。
+    input_topic: "/nv12"
+
+    # 二维码解码结果输出话题，消息类型为 std_msgs/msg/String。
+    output_topic: "/qr_code_result"
+
+    # 小车速度控制输出话题。
+    cmd_vel_topic: "/cmd_vel"
+
+    # 参数服务器中保存的最后一次二维码解码字符串；程序启动时为空，解码成功后自动写入。
+    last_qr_code_result: ""
+
+    # 图像处理间隔，0.05 秒约等于 20Hz；调小会增加识别频率和算力消耗。
+    process_interval_s: 0.05
+
+    # 速度发布频率；解码成功后也按该频率持续发布 0 速度，保证停车稳定。
+    cmd_vel_publish_hz: 20.0
+
+    # 检测到二维码位置但未解码成功时，小车向前靠近的线速度。
+    linear_speed: 0.12
+
+    # 二维码中心偏离图像中心时的角速度增益。
+    angular_gain: 0.6
+
+    # 最大角速度限幅，防止靠近二维码时转向过猛。
+    max_angular_z: 0.5
+
+    # 对准死区；二维码中心与图像中心误差小于该像素时不转向，只低速直行。
+    deadband_px: 30
+
+    # 完全检测不到二维码位置时是否停车等待；true 表示不盲目前进。
+    stop_on_lost: true
+
+    # 解码成功后是否停止前进；true 表示成功后持续发布 0 速度。
+    stop_after_decode: true
+
+    # WeChatQRCode 解码前的缩放比例，0.5 可以降低算力；识别困难时可调为 1.0。
+    wechat_scale: 0.5
+
+    # 缩放解码失败后，是否使用原分辨率再重试一次。
+    wechat_full_resolution_retry: true
+
+    # 如果构建环境启用了 ZBar，是否只让 ZBar 识别二维码，减少条码等无关结果干扰。
+    zbar_qrcode_only: true

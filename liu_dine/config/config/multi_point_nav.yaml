@@ -1,0 +1,39 @@
+multi_point_nav:
+  ros__parameters:
+    # Nav2 NavigateToPose action 名称，navigation2.launch.py 启动后默认提供该 action。
+    action_name: "/navigate_to_pose"
+
+    # 多点导航状态发布话题，消息类型为 std_msgs/msg/String。
+    # 常见状态: waiting_server、running:p1、succeeded:p1、failed:p1、all_succeeded、stopped。
+    status_topic: "/multi_point_nav/status"
+
+    # 所有目标点所在坐标系。定点导航通常使用 map。
+    frame_id: "map"
+
+    # 目标点名称，数量应与 waypoint_x / waypoint_y / waypoint_qx/qy/qz/qw 一致。
+    waypoint_names: ["p1"]
+
+    # 目标点 x 坐标，单位 m。
+    waypoint_x: [2.0]
+
+    # 目标点 y 坐标，单位 m。
+    waypoint_y: [2.2]
+
+    # 目标点朝向四元数，格式为 (x, y, z, w)。
+    waypoint_qx: [0.0]
+    waypoint_qy: [0.0]
+    waypoint_qz: [0.93]
+    waypoint_qw: [0.36]
+
+    # 某个点失败时是否停止整个多点导航。
+    stop_on_failure: true
+
+    # 是否循环执行所有点；false 表示最后一个点成功后发布 all_succeeded 并结束。
+    loop: false
+
+    # 等待 Nav2 action server 的超时时间，单位秒。
+    action_server_timeout_sec: 5.0
+
+    # 两个目标点之间的等待时间，单位秒。
+    wait_between_goals_sec: 0.2
+

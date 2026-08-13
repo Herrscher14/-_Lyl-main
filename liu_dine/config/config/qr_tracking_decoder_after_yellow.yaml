@@ -1,0 +1,76 @@
+qr_tracking_decoder:
+  ros__parameters:
+    # 状态四复用 qr_tracking_decoder 程序，但只作为黄色通道后的终态巡线。
+    target_topic: "dnn_node_sample"
+    image_topic: "/nv12"
+    output_topic: "/qr_code_result"
+    cmd_vel_topic: "/cmd_vel"
+    model_path: ""
+    last_qr_code_result: ""
+    image_width: 640
+    image_height: 480
+
+    # 状态四仍使用 point 巡线。
+    point_label: "point"
+    point_confidence_threshold: 0.7
+    enable_line_following: true
+
+    # 状态四禁用二维码追踪与解码，防止再次触发导航流程。
+    qr_label: "qr"
+    qr_confidence_threshold: 0.7
+    enable_qr_tracking: false
+    enable_qr_decode: false
+
+    # 黄色通道后的独立巡线参数，可按实车效果单独调整。
+    line_linear_speed: 0.6
+    line_angular_ratio: 0.8
+    line_dead_zone_px: 30
+    line_kp: 0.8
+    line_ki: 0.0
+    line_kd: 0.7
+
+    # 以下二维码参数保留默认值，仅为复用同一程序配置结构。
+    qr_linear_speed: 0.12
+    qr_angular_ratio: 0.01
+    qr_size_threshold: 200
+    qr_approach_slowdown: 0.3
+    qr_stop_size: 3800
+    qr_dead_zone_px: 30
+
+    # 避障开关；开启后检测到 tong 障碍物时优先避障，随后安全缓冲并返航回线。
+    enable_obstacle_avoidance: true
+
+    # 障碍物标签名与置信度阈值；默认使用 YOLO/AI 输出的 tong 标签。
+    obstacle_label: "tong"
+    obstacle_confidence_threshold: 0.7
+
+    # 障碍物底部 y 坐标阈值；底部越大表示越近，超过该阈值才触发避障。
+    obstacle_bottom_threshold: 300
+
+    # 障碍物有效横向区域；检测框与该区域重叠时才认为需要避障。
+    obstacle_effective_area_left: 180
+    obstacle_effective_area_right: 460
+
+    # 避障控制参数；角速度按障碍物中心偏差计算，线速度会随距离自动减小。
+    obstacle_angular_ratio: 0.05
+    obstacle_linear_speed: 0.3
+    obstacle_deviation_threshold: 50
+
+    # 障碍物消失后的安全缓冲时间和缓冲直行速度。
+    obstacle_safe_duration: 0.5
+    obstacle_buffer_linear_speed: 0.3
+
+    # 返航回线参数；根据最后一次避障方向选择左右返航持续时间和角速度比例。
+    obstacle_return_linear_speed: 0.5
+    obstacle_return_duration_left: 0.7
+    obstacle_return_duration_right: 0.7
+    obstacle_return_angular_speed_left: 0.5
+    obstacle_return_angular_speed_right: 1.0
+
+    max_angular_velocity: 0.8
+    cmd_vel_publish_hz: 70.0
+    stop_on_lost: true
+    process_interval_s: 0.05
+    wechat_scale: 0.5
+    wechat_full_resolution_retry: true
+    zbar_qrcode_only: true

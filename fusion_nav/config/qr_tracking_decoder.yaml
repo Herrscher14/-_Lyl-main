@@ -1,0 +1,99 @@
+qr_tracking_decoder:
+  ros__parameters:
+    # YOLO/AI 目标检测话题；point 用于巡线，qr 用于二维码追踪。
+    target_topic: "dnn_node_sample"
+
+    # 相机图像话题；用于二维码解码，支持 nv12/nv21/mono8/bgr8/rgb8 等编码。
+    image_topic: "/nv12"
+
+    # 二维码解码结果发布话题。
+    output_topic: "/qr_code_result"
+
+    # 速度控制输出话题。
+    cmd_vel_topic: "/cmd_vel"
+
+    # WeChatQRCode 模型目录；留空时自动使用 fusion_nav/model。
+    model_path: ""
+
+    # 解码成功后写入的参数；状态机通过该参数是否为空判断是否进入多点导航。
+    last_qr_code_result: ""
+
+    # 图像宽度和高度，用于计算 point/qr/tong 目标的横向误差与障碍物远近。
+    image_width: 640
+    image_height: 480
+
+    # 标签名与置信度阈值。
+    point_label: "point"
+    qr_label: "qr"
+    point_confidence_threshold: 0.7
+    qr_confidence_threshold: 0.7
+
+    # 功能开关；状态一开启巡线、二维码追踪、二维码解码和避障。
+    enable_line_following: true
+    enable_qr_tracking: true
+    enable_qr_decode: true
+
+    # point 巡线速度与 PID 参数。
+    line_linear_speed: 0.6
+    line_angular_ratio: 0.8
+    line_dead_zone_px: 30
+    line_kp: 0.8
+    line_ki: 0.0
+    line_kd: 0.7
+
+    # 二维码追踪参数；检测到 qr 时优先追踪二维码。
+    qr_linear_speed: 0.12
+    qr_angular_ratio: 0.01
+    qr_size_threshold: 200
+    qr_approach_slowdown: 0.3
+    qr_stop_size: 3800
+    qr_dead_zone_px: 30
+
+    # 避障开关；开启后检测到 tong 障碍物时优先避障，随后安全缓冲并返航回线。
+    enable_obstacle_avoidance: true
+
+    # 障碍物标签名与置信度阈值；默认使用 YOLO/AI 输出的 tong 标签。
+    obstacle_label: "tong"
+    obstacle_confidence_threshold: 0.7
+
+    # 障碍物底部 y 坐标阈值；底部越大表示越近，超过该阈值才触发避障。
+    obstacle_bottom_threshold: 300
+
+    # 障碍物有效横向区域；检测框与该区域重叠时才认为需要避障。
+    obstacle_effective_area_left: 180
+    obstacle_effective_area_right: 460
+
+    # 避障控制参数；角速度按障碍物中心偏差计算，线速度会随距离自动减小。
+    obstacle_angular_ratio: 0.05
+    obstacle_linear_speed: 0.3
+    obstacle_deviation_threshold: 50
+
+    # 障碍物消失后的安全缓冲时间和缓冲直行速度。
+    obstacle_safe_duration: 0.5
+    obstacle_buffer_linear_speed: 0.3
+
+    # 返航回线参数；根据最后一次避障方向选择左右返航持续时间和角速度比例。
+    obstacle_return_linear_speed: 0.5
+    obstacle_return_duration_left: 0.7
+    obstacle_return_duration_right: 0.7
+    obstacle_return_angular_speed_left: 0.5
+    obstacle_return_angular_speed_right: 1.0
+
+    # 最大角速度限制，单位 rad/s。
+    max_angular_velocity: 0.8
+
+    # cmd_vel 发布频率，单位 Hz。
+    cmd_vel_publish_hz: 20.0
+
+    # 丢失 point/qr 时是否停车。
+    stop_on_lost: true
+
+    # 图像解码间隔，单位秒。
+    process_interval_s: 0.05
+
+    # WeChatQRCode 缩放解码参数。
+    wechat_scale: 0.5
+    wechat_full_resolution_retry: true
+
+    # 如果构建环境启用了 ZBar，是否只识别二维码。
+    zbar_qrcode_only: true
